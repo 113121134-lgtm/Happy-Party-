@@ -1,0 +1,120 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小安的生日邀請</title>
+<style>
+/* 版面：單欄簡訊畫面 */
+:root{color-scheme:dark;--bg:#0e1116;--panel:#171b22;--them:#232833;--me:#35507a;--text:#e6e8ec;--dim:#8a92a0;--alert:#c4524f}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 "PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+#app{height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{padding-block:12px;text-align:center;border-bottom:1px solid var(--them)}
+header b{display:block}
+header span{font-size:12px;color:var(--dim)}
+#log{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-block:14px}
+.m{max-width:80%;padding:8px 13px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere}
+.them{align-self:flex-start;background:var(--them);border-bottom-left-radius:5px}
+.me{align-self:flex-end;background:var(--me);border-bottom-right-radius:5px}
+.sys{align-self:center;font-size:12px;color:var(--dim);text-align:center;white-space:pre-wrap}
+.gone{background:none;border:1px dashed var(--them);color:var(--dim);font-size:13px}
+.red{color:var(--alert)}
+.end{align-self:stretch;text-align:center;background:var(--panel);border-radius:12px;padding:18px;white-space:pre-wrap}
+#choices{display:flex;flex-direction:column;gap:8px;padding-block:12px;min-height:64px}
+button{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--me);border-radius:20px;padding:10px 14px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--text)}
+</style>
+<div id="app">
+  <header><b id="name">小安</b><span id="status">上次聊天：3 年前</span></header>
+  <div id="log" aria-live="polite"></div>
+  <div id="choices"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function add(cls,text){const d=document.createElement('div');d.className=cls;d.textContent=text;$('log').appendChild(d);$('log').scrollTop=1e9;return d}
+async function them(text,delay){
+  $('status').textContent='正在輸入⋯';
+  await wait(delay||Math.min(700+text.length*70,2200));
+  $('status').textContent='在線上';
+  return add('m them',text);
+}
+async function sys(t,c){await wait(900);add('sys '+(c||''),t)}
+function choose(list){
+  return new Promise(res=>{
+    const box=$('choices');
+    list.forEach((label,i)=>{
+      const b=document.createElement('button');b.textContent=label;
+      b.onclick=()=>{box.textContent='';add('m me',label);res(i)};
+      box.appendChild(b);
+    });
+    $('log').scrollTop=1e9;
+  });
+}
+
+/* ───── 故事從這裡開始，想改台詞改引號裡的字就好 ───── */
+async function story(){
+  await sys('12 月 23 日　23:41');
+  await them('欸');
+  await them('好久不見');
+  await them('今天是我生日，你還記得嗎？');
+  const a=await choose(['當然記得！生日快樂','抱歉⋯你是哪位？']);
+  if(a===0){await them('你果然記得');await them('太好了')}
+  else{await them('…',3000);await them('是我啊，小安');await them('你以前不會忘記的')}
+  await them('來幫我慶生好不好');
+  await them('老地方，我家。蛋糕買好了');
+  const b=await choose(['這麼晚了？','你不是搬家了嗎？']);
+  if(b===0){await them('不晚啊');await them('現在一直都是 23:41')}
+  else{await them('我沒有搬');await them('我哪裡都沒有去')}
+  await sys('23:41');
+  await them('我等很久了');
+  const m=await them('三年了');
+  await wait(1800);m.textContent='對方已收回訊息';m.className='m them gone';
+  await them('沒事 打錯了 😊');
+  await them('蠟燭我點好了，你看');
+  await sys('[ 照片 ]\n桌上有一個蛋糕，兩副餐具。\n其中一張椅子上，放著你弄丟很久的那條圍巾。');
+  const c=await choose(['那條圍巾怎麼在你那裡？','照片裡⋯怎麼沒有你？']);
+  if(c===0){await them('你那天忘了拿啊');await them('喔不對');await them('你那天根本沒有來')}
+  else{await them('有啊');await them('你再看仔細一點');await sys('照片好像變了。\n圍巾被拿起來了。')}
+  await them('你剛剛猶豫了',1500);
+  await them('跟那天一樣');
+  await wait(1500);
+  add('m me','我馬上過去');
+  await sys('這則訊息不是你傳的。','red');
+  await them('好 ❤️',600);
+  await them('你會來吧？');
+  const d=await choose(['好，我現在出門','小安⋯那天沒有去，對不起']);
+  if(d===0) await endStay(); else await endSorry();
+}
+
+async function endStay(){
+  await them('太好了');
+  await them('不用帶禮物');
+  await them('人來就好');
+  await them('這次，不要再走了');
+  await sys('23:41\n門鈴響了。是你家的門鈴。','red');
+  await them('我怕你又忘記，所以來接你',2500);
+  await sys('[ 照片 ]\n你家門口。拍照的人站得很近。','red');
+  ending('結局一：壽星的願望','隔天，你的手機只剩一則自動發出的訊息，\n收件人是另一個很久沒聯絡的朋友：\n\n「好久不見。今天是我生日。」');
+}
+
+async function endSorry(){
+  await them('…',4000);
+  await them('我那天一直看著門口');
+  await them('蠟燭燒完了，我想說你可能在路上');
+  await them('所以我出去找你');
+  const e=await choose(['生日快樂，小安','我一直很後悔']);
+  await them(e===0?'這句話我等了好久':'嗯，我現在知道了');
+  await them('那蠟燭我自己吹囉');
+  await sys('00:00\n三年來，時間第一次往前走。');
+  await sys('此號碼為空號。');
+  ending('結局二：遲到的生日快樂','早上醒來，你的枕頭旁放著那條圍巾。\n摺得很整齊，上面有一點蠟油。');
+}
+
+function ending(title,body){
+  add('end',title+'\n\n'+body);
+  const b=document.createElement('button');b.textContent='重新開始';
+  b.onclick=()=>{$('log').textContent='';$('choices').textContent='';$('status').textContent='上次聊天：3 年前';story()};
+  $('choices').appendChild(b);$('log').scrollTop=1e9;
+}
+story();
+</script>
